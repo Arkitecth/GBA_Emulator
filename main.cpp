@@ -135,6 +135,7 @@ void decode()
 			if (family_lowend == 0x01) 
 			{
 				std::cout << "Branch and Exchange" << '\n';
+			}
 	
 		break;
 
@@ -164,39 +165,23 @@ void decode()
 			break;
 		case 0x4:
 		case 0x5:
+			std::cout << "Single Data Transfer (Immediate Offset)" << '\n';
+			break;
 		case 0x6:
 		case 0x7:
-			uint8_t group = decodeBit27_26(instruction); 
-			std::cout << "Single Data Transfer" << '\n';
+			if ((family_lowend & 0x1) == 1) 
+			{
+				std::cout << "Undefined" << '\n';
+			} 
+			else 
+			{
+				std::cout << "Single Data Transfer (Register Offset)" << '\n';
+			}
+			break;
 		default:
-			std::cout << "Not Impelemnted" << '\n';
+			std::cout << "Not Impelemented" << '\n';
+		break;
 	}
-
-
-
-
-	// switch (opcode) 
-	// {
-	// 	case 0000:
-	// 		std::cout << "AND" << '\n';
-	// 		break;
-	//
-	// 	case 0001:
-	// 		std::cout << "EOR" << '\n';
-	// 		break;
-	//
-	// 	case 0100:
-	// 		std::cout << "ADD" << '\n';
-	// 		break;
-	//
-	// 	case 0010:
-	// 		std::cout << "SUB" << '\n';
-	// 		break;
-	// 	default:
-	// 		std::cout << "Undefined Instruciton" << '\n';
-	// 		break;
-	// }
-
 
 	programCounter += 4; 
 }
