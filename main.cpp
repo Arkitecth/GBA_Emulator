@@ -178,6 +178,11 @@ void decode()
 				std::cout << "Single Data Transfer (Register Offset)" << '\n';
 			}
 			break;
+		case 0x8:
+		case 0x9:
+			std::cout << "Block Data Transfer " << '\n';
+			break;
+
 		default:
 			std::cout << "Not Impelemented" << '\n';
 		break;
