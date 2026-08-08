@@ -183,6 +183,22 @@ void decode()
 			std::cout << "Block Data Transfer " << '\n';
 			break;
 
+		case 0xC: 
+		case 0xD:
+			std::cout << "Coprocessor Data Transfer" << '\n';
+
+		case 0xE:
+			if ((family_lowend & 0x1) == 0) 
+			{
+				std::cout << "Coprocessor Data Operation " << '\n';
+			} 
+			else 
+			{
+				std::cout << "Coprocessor Register Transfer" << '\n';
+			}
+		case 0xF:
+			std::cout << "Software Interrupt" << '\n';
+
 		default:
 			std::cout << "Not Impelemented" << '\n';
 		break;
