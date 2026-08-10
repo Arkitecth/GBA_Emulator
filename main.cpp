@@ -30,25 +30,6 @@ uint32_t fetchInstruction()
 
 	return instruction;
 }
-
-
-uint8_t decodeBit7_4(uint32_t instruction) {
-	return (instruction >> 4) & 0xF;
-}
-
-uint8_t decodeBit27_24(uint32_t instruction) {
-	return (instruction >> 24) & 0xF; 
-}
-
-uint8_t decodeBit27_23(uint32_t instruction) {
-	return (instruction >> 23) & 0x1F;
-}
-
-uint8_t decodeBit27_26(uint32_t instruction) {
-	return (instruction >> 26) & 0x03; 
-}
-
-
 void decodeCondition(uint32_t instruction) 
 {
 	uint32_t conditiion = (instruction >> 28) & 0xF; 
@@ -119,7 +100,6 @@ void decodeCondition(uint32_t instruction)
 
 	}
 } 
-
 bool isBranchAndExchange(uint32_t instruction) 
 {
 	uint32_t instruction_format = 0x012FFF10; 
@@ -136,19 +116,122 @@ bool isMultiply(uint32_t instruction)
 
 bool isMultiplyLong(uint32_t instruction) 
 {
+	uint32_t instruction_format = 0x00800090; 
+	uint32_t mask = 0x0FC000F0; 
+
+	return (instruction & mask) == instruction_format;
+}
+
+bool isSingleDataSwap(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x01000090;
+	uint32_t mask = 0x0FB000F0; 
+
+	return (instruction & mask) == instruction_format;
+}
+
+
+bool isHalfWordDataTransfer(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x00000090;
+
+	uint32_t mask = 0x0E000090; 
+
+	if ((instruction & mask) != instruction_format) 
+	{
+		return false;
+	}
+
+	uint8_t sh = (instruction >> 5) & 0x03;
+
+	return sh != 0x00;
+}
+
+
+bool isSingleDataTransfer(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x04000000;
+	uint32_t mask = 0x0C000000;
+
+	return (instruction & mask) == instruction_format;
+}
+
+bool isBlockDataTransfer(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x08000000;
+	uint32_t mask = 0x0E000000;
+
+	return (instruction & mask) == instruction_format;
+}
+
+
+bool isBranch(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x08000000;
+	uint32_t mask = 0x0E000000;
+
+	return (instruction & mask) == instruction_format;
+}
+
+bool isSoftwareInterrupt(uint32_t instruction) 
+{
+	uint32_t mask = 0x0F000000; 
+	uint32_t instruction_format = 0x0F000000;
+
+    return (instruction & mask) == instruction_format; 
+}
+
+bool isCoprocessorInstruction(uint32_t instruction) 
+{
+    uint32_t mask = 0x0C000000;
+    uint32_t instruction_format = 0x0C000000;
+    if (isSoftwareInterrupt(instruction)) 
+    {
+		return false;
+    }
+    return (instruction & mask) == instruction_format;
+}
+
+bool isDataProcessing(uint32_t instruction) 
+{
+    uint32_t mask = 0x00000000;
+    uint32_t instruction_format = 0x0C000000;
+    return (instruction & mask) == instruction_format;
 
 }
 
 void decode() 
 {
 	uint32_t instruction = fetchInstruction(); 	
-	if (isBranchAndExchange(instruction)) 
+	if (isBranch(instruction)) 
 	{
-		std::cout << "Is Branch And Exchange" << '\n';
-	} else if (isMultiply(instruction)) {
-		std::cout << "Is Multiply " << '\n';
 	}
+	else if (isSingleDataTransfer(instruction)) 
+	{
+	
+	}
+	else if (isBlockDataTransfer(instruction)) 
+	{
+	}
+	else if (isSoftwareInterrupt(instruction)) 
+	{
+	}
+	else if (isCoprocessorInstruction(instruction)) 
+	{
+	}
+	else if (isHalfWordDataTransfer(instruction)) 
+	{
+	}
+	else if (isMultiply(instruction)) 
+	{ 
+	}
+	else if (isDataProcessing(instruction)) 
+	{ 
+	}
+	else 
+	{
 
+	}
 	programCounter += 4; 
 }
 
