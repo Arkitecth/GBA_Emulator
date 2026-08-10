@@ -1,10 +1,11 @@
 #include "iostream"
-#include <bitset>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
 #include <ios>
 #include <string_view>
+#include <sys/types.h>
 
 std::vector<uint8_t> memory{};
 uint32_t programCounter{};
@@ -119,89 +120,33 @@ void decodeCondition(uint32_t instruction)
 	}
 } 
 
+bool isBranchAndExchange(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x012FFF10; 
+	uint32_t mask = 0x0FFFFFF0;
+	return (instruction & mask) == instruction_format;
+}
+
+bool isMultiply(uint32_t instruction) 
+{
+	uint32_t instruction_format = 0x00000090; 
+	uint32_t mask = 0x0FC000F0; 
+	return (instruction & mask) == instruction_format;
+}
+
+bool isMultiplyLong(uint32_t instruction) 
+{
+
+}
 
 void decode() 
 {
 	uint32_t instruction = fetchInstruction(); 	
-
-
-	uint8_t family_highend = decodeBit27_24(instruction); 
-
-	uint8_t family_lowend = decodeBit7_4(instruction); 
-
-	switch (family_highend) 
+	if (isBranchAndExchange(instruction)) 
 	{
-		case 0x1:
-			if (family_lowend == 0x01) 
-			{
-				std::cout << "Branch and Exchange" << '\n';
-			}
-	
-		break;
-
-		case 0xA:
-			std::cout << "Branch With No Link " << '\n'; 
-			break;
-
-		case 0xB:
-			std::cout << "Branch With Link " << '\n';
-			break;
-
-		case 0x0:
-			if (family_lowend == 0x9) 
-			{
-				uint8_t mult_family = decodeBit27_23(instruction); 
-				if (mult_family == 0x1) 
-				{
-					std::cout << "Multiply Long and Mutliply-Accumulate Long" << '\n';
-				} else {
-					std::cout << "Multiply and Multiply Accumulate" << '\n';
-				}
-			} 
-			else 
-			{
-				std::cout << "Data Processing/PSR Transfer" << '\n';
-			}
-			break;
-		case 0x4:
-		case 0x5:
-			std::cout << "Single Data Transfer (Immediate Offset)" << '\n';
-			break;
-		case 0x6:
-		case 0x7:
-			if ((family_lowend & 0x1) == 1) 
-			{
-				std::cout << "Undefined" << '\n';
-			} 
-			else 
-			{
-				std::cout << "Single Data Transfer (Register Offset)" << '\n';
-			}
-			break;
-		case 0x8:
-		case 0x9:
-			std::cout << "Block Data Transfer " << '\n';
-			break;
-
-		case 0xC: 
-		case 0xD:
-			std::cout << "Coprocessor Data Transfer" << '\n';
-
-		case 0xE:
-			if ((family_lowend & 0x1) == 0) 
-			{
-				std::cout << "Coprocessor Data Operation " << '\n';
-			} 
-			else 
-			{
-				std::cout << "Coprocessor Register Transfer" << '\n';
-			}
-		case 0xF:
-			std::cout << "Software Interrupt" << '\n';
-
-		default:
-			std::cout << "Not Impelemented" << '\n';
-		break;
+		std::cout << "Is Branch And Exchange" << '\n';
+	} else if (isMultiply(instruction)) {
+		std::cout << "Is Multiply " << '\n';
 	}
 
 	programCounter += 4; 
@@ -209,8 +154,7 @@ void decode()
 
 int main() 
 {
-	loadROM("./test_roms/cpu_test/CPUTest.gba"); 
-
+	loadROM("./test_roms/arm_wrestler/armwrestler.gba"); 
 	while (programCounter < memory.size()) 
 	{
 		decode();
