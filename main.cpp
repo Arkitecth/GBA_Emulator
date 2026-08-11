@@ -21,7 +21,7 @@ void loadROM(std::string_view path)
 }
 
 
-uint32_t fetchInstruction() 
+uint32_t fetchArmInstruction() 
 {
 	uint32_t instruction = memory[programCounter] | 
 			       memory[programCounter + 1] << 8 | 
@@ -29,6 +29,16 @@ uint32_t fetchInstruction()
 			       memory[programCounter + 3] << 24;
 
 	return instruction;
+}
+
+uint16_t fetchThumbInstruction() 
+{
+	uint16_t instruction = memory[programCounter] | 
+			       memory[programCounter + 1] << 8 | 
+			       memory[programCounter + 2] <<  16;
+
+	return instruction;
+
 }
 void decodeCondition(uint32_t instruction) 
 {
@@ -158,8 +168,9 @@ bool isSingleDataTransfer(uint32_t instruction)
 
 bool isDataProcessing(uint32_t instruction) 
 {
-    uint32_t mask = 0x0C000000;
+
     uint32_t instruction_format = 0x00000000;
+    uint32_t mask = 0x0C000000;
 
     return (instruction & mask) == instruction_format;
 }
@@ -183,16 +194,18 @@ bool isBlockDataTransfer(uint32_t instruction)
 
 bool isSoftwareInterrupt(uint32_t instruction) 
 {
-	uint32_t mask = 0x0F000000; 
+
 	uint32_t instruction_format = 0x0F000000;
+	uint32_t mask = 0x0F000000; 
 
     return (instruction & mask) == instruction_format; 
 }
 
 bool isCoprocessorInstruction(uint32_t instruction) 
 {
-    uint32_t mask = 0x0C000000;
+
     uint32_t instruction_format = 0x0C000000;
+    uint32_t mask = 0x0C000000;
     if (isSoftwareInterrupt(instruction)) 
     {
 		return false;
@@ -200,9 +213,160 @@ bool isCoprocessorInstruction(uint32_t instruction)
     return (instruction & mask) == instruction_format;
 }
 
-void decode() 
+
+bool thumbMoveShiftedRegister(uint16_t instruction) 
 {
-	uint32_t instruction = fetchInstruction(); 	
+    uint16_t instruction_format = 0x0;
+
+    uint16_t mask = 0xE000;
+
+    return (instruction & mask) == instruction_format;
+}
+
+
+bool thumbAddSubtract(uint16_t instruction) 
+{
+    uint16_t instruction_format = 0x1800;
+
+    uint16_t mask = 0xF800;
+
+    return (instruction & mask) == instruction_format;
+}
+
+bool thumbCompareImmediate(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x2000; 
+	uint16_t mask = 0xF000;
+
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbALUOperations(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x4000; 
+	uint16_t mask = 0xFC00;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbBranchExchange(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x4400; 
+	uint16_t mask = 0xFC00;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbPCRelativeLoad(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x4800; 
+	uint16_t mask = 0xF800;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbLoadWithRegisterOffsetOrByte(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x5000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+bool thumbLoadWithImmediateOffset(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x6000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbLoadHalfWord(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x8000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbLoadSPRelative(uint16_t instruction)
+{
+	uint16_t instruction_format = 0x9000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbLoadAddress(uint16_t instruction) 
+{
+	uint16_t instruction_format = 0xA000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbAddOffsetToStackPointer(uint16_t instruction)
+{
+	uint16_t instruction_format = 0xB000; 
+	uint16_t mask = 0xFF00;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbPushPopRegister(uint16_t instruction) 
+{
+	uint16_t instruction_format = 0xB400; 
+	uint16_t mask = 0xF600;
+	return (instruction & mask) == instruction_format;
+}
+
+
+bool thumbMultipleLoadStore(uint16_t instruction)
+{
+	uint16_t instruction_format = 0xC000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+
+}
+
+bool thumbConditionalBranch(uint16_t instruction)
+{
+
+	uint16_t instruction_format = 0xD000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+
+bool thumbSoftwareInterrupt(uint16_t instruction)
+{
+	uint16_t instruction_format = 0xDF00; 
+	uint16_t mask = 0xFF00;
+	return (instruction & mask) == instruction_format;
+
+}
+
+bool thumbUnconditionalBranch(uint16_t instruction)
+{
+	uint16_t instruction_format = 0xE000; 
+	uint16_t mask = 0xF800;
+	return (instruction & mask) == instruction_format;
+
+}
+
+bool thumbLongBranchWithLink(uint16_t instruction)
+{
+	uint16_t instruction_format = 0xF000; 
+	uint16_t mask = 0xF000;
+	return (instruction & mask) == instruction_format;
+}
+
+
+void decodeTHUMB()
+{
+	uint16_t instruction = fetchThumbInstruction(); 	
+	if (thumbAddSubtract(instruction)) 
+	{
+	
+	}
+	if (thumbMoveShiftedRegister(instruction)) 
+	{
+
+	}
+}
+
+void decodeARM() 
+{
+	uint32_t instruction = fetchArmInstruction(); 	
 	if (isBranchAndExchange(instruction)) 
 	{
 
@@ -262,7 +426,7 @@ int main()
 	loadROM("./test_roms/arm_wrestler/armwrestler.gba"); 
 	while (programCounter < memory.size()) 
 	{
-		decode();
+		decodeARM();
 	}
 
 }
