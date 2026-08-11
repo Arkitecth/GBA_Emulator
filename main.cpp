@@ -125,7 +125,7 @@ bool isMultiplyLong(uint32_t instruction)
 bool isSingleDataSwap(uint32_t instruction) 
 {
 	uint32_t instruction_format = 0x01000090;
-	uint32_t mask = 0x0FB000F0; 
+	uint32_t mask = 0x0FB00FF0; 
 
 	return (instruction & mask) == instruction_format;
 }
@@ -156,7 +156,16 @@ bool isSingleDataTransfer(uint32_t instruction)
 	return (instruction & mask) == instruction_format;
 }
 
-bool isBlockDataTransfer(uint32_t instruction) 
+bool isDataProcessing(uint32_t instruction) 
+{
+    uint32_t mask = 0x0C000000;
+    uint32_t instruction_format = 0x00000000;
+
+    return (instruction & mask) == instruction_format;
+}
+
+
+bool isBranch(uint32_t instruction) 
 {
 	uint32_t instruction_format = 0x08000000;
 	uint32_t mask = 0x0E000000;
@@ -164,10 +173,9 @@ bool isBlockDataTransfer(uint32_t instruction)
 	return (instruction & mask) == instruction_format;
 }
 
-
-bool isBranch(uint32_t instruction) 
+bool isBlockDataTransfer(uint32_t instruction) 
 {
-	uint32_t instruction_format = 0x08000000;
+	uint32_t instruction_format = 0x0A000000;
 	uint32_t mask = 0x0E000000;
 
 	return (instruction & mask) == instruction_format;
@@ -192,45 +200,59 @@ bool isCoprocessorInstruction(uint32_t instruction)
     return (instruction & mask) == instruction_format;
 }
 
-bool isDataProcessing(uint32_t instruction) 
-{
-    uint32_t mask = 0x00000000;
-    uint32_t instruction_format = 0x0C000000;
-    return (instruction & mask) == instruction_format;
-
-}
-
 void decode() 
 {
 	uint32_t instruction = fetchInstruction(); 	
-	if (isBranch(instruction)) 
+	if (isBranchAndExchange(instruction)) 
 	{
+
+		std::cout << "Branch And Exchange" << '\n';
 	}
-	else if (isSingleDataTransfer(instruction)) 
+
+	else if (isBranch(instruction)) 
 	{
-	
+		std::cout << "Branch Instruction" << '\n';
 	}
 	else if (isBlockDataTransfer(instruction)) 
 	{
+		std::cout << "Block Data Transfer" << '\n';
+	}
+	else if (isSingleDataTransfer(instruction)) 
+	{
+		std::cout << "Single Data Transfer" << '\n';
 	}
 	else if (isSoftwareInterrupt(instruction)) 
 	{
+
+		std::cout << "Software Interrupt" << '\n';
 	}
 	else if (isCoprocessorInstruction(instruction)) 
 	{
+
+		std::cout << "Coprocessor Instruction" << '\n';
+	}
+
+	else if (isSingleDataSwap(instruction)) 
+	{
+		std::cout << "Single Data Swap" << '\n';
 	}
 	else if (isHalfWordDataTransfer(instruction)) 
 	{
+
+		std::cout << "HalfWord Data Instruction" << '\n';
 	}
 	else if (isMultiply(instruction)) 
 	{ 
+
+		std::cout << "Multiply Instruction" << '\n';
 	}
 	else if (isDataProcessing(instruction)) 
 	{ 
+		std::cout << "Data Processing" << '\n';
 	}
 	else 
 	{
-
+		std::cout << "Undefined" << '\n';
 	}
 	programCounter += 4; 
 }
