@@ -10,6 +10,15 @@
 std::vector<uint8_t> memory{};
 uint32_t programCounter{};
 
+enum CPU_MODE 
+{
+	ARM_MODE,
+	THUMB_MODE, 
+};
+CPU_MODE cpuMode{ARM_MODE};
+
+uint32_t rn[17]{};
+
 void loadROM(std::string_view path) 
 {
 	std::ifstream file{path.data(), std::ios::ate | std::ios::binary}; 
@@ -358,10 +367,103 @@ void decodeTHUMB()
 	{
 	
 	}
-	if (thumbMoveShiftedRegister(instruction)) 
+	else if (thumbMoveShiftedRegister(instruction)) 
 	{
 
 	}
+
+	else if (thumbALUOperations(instruction)) 
+	{
+
+	}
+
+	else if (thumbBranchExchange(instruction)) 
+	{
+	
+	}
+
+	else if (thumbPCRelativeLoad(instruction)) 
+	{
+	
+	}
+
+	else if (thumbLoadWithRegisterOffsetOrByte(instruction)) 
+	{
+	
+	}
+
+	else if (thumbLoadWithImmediateOffset(instruction)) 
+	{
+	
+	}
+
+	else if (thumbLoadHalfWord(instruction)) 
+	{
+	
+	}
+
+	else if (thumbLoadSPRelative(instruction)) 
+	{
+	
+	}
+
+	else if (thumbLoadAddress(instruction)) 
+	{
+	
+	}
+
+	else if (thumbAddOffsetToStackPointer(instruction)) 
+	{
+	
+	}
+
+	else if (thumbPushPopRegister(instruction)) 
+	{
+	
+	}
+
+	else if (thumbMultipleLoadStore(instruction)) 
+	{
+	
+	}
+
+	else if (thumbConditionalBranch(instruction)) 
+	{
+	
+	}
+	else if (thumbSoftwareInterrupt(instruction)) 
+	{
+	
+	}
+
+	else if (thumbUnconditionalBranch(instruction)) 
+	{
+	
+	}
+
+	else if (thumbLongBranchWithLink(instruction)) 
+	{
+	
+	}
+}
+
+
+
+void armExecuteBranchExchange(uint32_t instruction)
+{
+	uint8_t registerIndex = instruction & 0x0F;
+	uint32_t targetAddress = rn[registerIndex];
+	uint8_t bitFlag = registerIndex & 0x01; 
+	if (bitFlag == 1) 
+	{
+		cpuMode = THUMB_MODE; 
+	} 
+	else 
+	{
+		cpuMode = ARM_MODE; 
+	}
+
+	rn[15] = targetAddress & ~1u;
 }
 
 void decodeARM() 
@@ -369,8 +471,7 @@ void decodeARM()
 	uint32_t instruction = fetchArmInstruction(); 	
 	if (isBranchAndExchange(instruction)) 
 	{
-
-		std::cout << "Branch And Exchange" << '\n';
+		armExecuteBranchExchange(instruction); 
 	}
 
 	else if (isBranch(instruction)) 
