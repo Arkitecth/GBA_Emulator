@@ -41,6 +41,7 @@ uint32_t fetchArmInstruction()
 	return instruction;
 }
 
+
 uint16_t fetchThumbInstruction() 
 {
 	uint16_t instruction = memory[rn[15]] | 
@@ -460,6 +461,11 @@ void armExecuteDataProcessing(uint32_t instruction)
 	uint32_t opcode = (instruction >> 21) & 0x0F; 
 	uint32_t operandRegisterIndex = (instruction >> 16) & 0x0F; 
 	uint32_t destinationRegisterIndex = (instruction >> 12) & 0x0F; 
+
+	switch (opcode) 
+	{
+
+	}
 }
 
 
