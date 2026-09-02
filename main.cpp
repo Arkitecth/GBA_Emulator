@@ -6,9 +6,7 @@
 #include <ios>
 #include <string_view>
 #include <sys/types.h>
-
 std::vector<uint8_t> memory{};
-
 enum CPU_MODE 
 {
 	ARM_MODE,
@@ -16,16 +14,18 @@ enum CPU_MODE
 };
 CPU_MODE cpuMode{ARM_MODE};
 
+uint32_t startingAddress = 0x080002f0;
+
 uint32_t rn[17]{};
 
 void loadROM(std::string_view path) 
 {
 	std::ifstream file{path.data(), std::ios::ate | std::ios::binary}; 
 	std::streamsize size = file.tellg(); 
-	memory.resize(size); 
-	file.seekg(std::ios::beg); 
+	file.seekg(0, std::ios::beg); 
+	memory.resize(size + startingAddress); 
 	file.read(reinterpret_cast<char*>(memory.data()), size); 
-	rn[15] = memory[0];
+	rn[15] = startingAddress;
 }
 
 
@@ -36,8 +36,10 @@ uint32_t fetchArmInstruction()
 			       memory[rn[15]+ 2] <<  16 |
 			       memory[rn[15]+ 3] << 24;
 
+	//std::cout << std::hex << "MEMORY LOCATION: " << rn[15] << '\n';
+	
+	std::cout << std::hex << instruction << '\n';
 	rn[15] += 4; 
-
 	return instruction;
 }
 
@@ -464,7 +466,6 @@ void armExecuteDataProcessing(uint32_t instruction)
 
 	switch (opcode) 
 	{
-
 	}
 }
 
@@ -474,12 +475,16 @@ void decodeARM()
 	uint32_t instruction = fetchArmInstruction(); 	
 	if (isBranchAndExchange(instruction)) 
 	{
-		armExecuteBranchExchange(instruction); 
+
+		std::cout << "Branch & Exchange" << '\n';
+		//armExecuteBranchExchange(instruction); 
 	}
 
 	else if (isBranch(instruction)) 
 	{
-		armExecuteBranch(instruction); 
+
+		std::cout << "Branch" << '\n';
+		//armExecuteBranch(instruction); 
 	}
 	else if (isBlockDataTransfer(instruction)) 
 	{
